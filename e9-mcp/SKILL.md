@@ -11,6 +11,8 @@ The engine9 MCP server exposes authenticated, account-scoped tools for discovery
 
 | Need | Use |
 |------|-----|
+| Help someone new to engine9 | [e9-getting-started](../e9-getting-started/SKILL.md) |
+| Read these skills through MCP | `skill` with `name` (and `section` for a long file); no `name` lists them |
 | Authenticate | `mcp_auth` with `{}`, then verify with `ok` and `user` |
 | Install a plugin / list installable paths | `plugin` `install` / `listAvailable` — [e9-plugin](../e9-plugin/SKILL.md) |
 | Discover accounts or installed plugins | `account` |
@@ -275,10 +277,16 @@ Three commands:
 { "command": "setDefaultWarehouse", "account_id": "<account_id>", "remote_plugin_id": "frakturedb_hxq" }
 ```
 
-**`command: listAdmins` / `addAdmin` / `removeAdmin`** — read or change who holds the account's `admin` role (a segment in the account database). `listAdmins` returns `{ ok, command, account_id, admins: [{ person_id, emails }] }`. `addAdmin` and `removeAdmin` take `email` or `emails`. The person must already exist in the account; `addAdmin` returns `{ added, already, unknown }` and `removeAdmin` returns `{ removed, notAdmin }`. You cannot remove yourself unless you are a superadmin. Superadmins are not changed here; they are a file on the server.
+**`command: listAdmins` / `addAdmin` / `removeAdmin`** — read or change who holds the account's `admin` role (a segment in the account database). `listAdmins` returns `{ ok, command, account_id, admins: [{ person_id, emails }] }`. `addAdmin` and `removeAdmin` take `email` or `emails`. `addAdmin` returns `{ added, already, unknown }` and `removeAdmin` returns `{ removed, notAdmin }`. You cannot remove yourself unless you are a superadmin. Superadmins are not changed here; they are a file on the server.
 
 ```json
 { "command": "addAdmin", "account_id": "<account_id>", "email": "owner@example.org" }
+```
+
+An address the account has never seen is returned in `unknown` and not added, unless you send `allow_new: true` (check the spelling first). For several accounts send `parents` (every enabled child, not the parent itself) and/or `ids` in place of `account_id`; the reply is `{ ok, count, failed, results: [{ account_id, ok, … | error }] }`. Run it with `dry_run: true` first and show the person the accounts: an admin can do everything in them.
+
+```json
+{ "command": "addAdmin", "parents": ["<agency_account_id>"], "email": "new.hire@example.org", "allow_new": true, "dry_run": true }
 ```
 
 **`command: plugins`** (default when `account_id` is set) — list plugins installed on one account with marketplace metadata merged onto each plugin.

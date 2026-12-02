@@ -26,6 +26,7 @@ finds the people for whom that is not true and says why.
 | Need | Start here |
 | --- | --- |
 | Connect before querying | [Step 0 — Connect through MCP](#step-0--connect-through-mcp) |
+| The person is new to engine9 | [Guide a beginner](#guide-a-beginner) |
 | Why the numbers differ | [Concepts](#concepts) |
 | Run the diagnosis | [Workflow](#workflow) |
 | Name the reason per person | [Buckets](#buckets) |
@@ -34,8 +35,8 @@ finds the people for whom that is not true and says why.
 ## Step 0 — Connect through MCP
 
 Rule: Run every query in this skill through the engine9 MCP server (`sql`,
-`timelinePerson`). Log in with `mcp_auth` → `ok` → `user`, then confirm the
-account with `account` search ([e9-mcp](../e9-mcp/SKILL.md#step-0--log-in-always-first)).
+`timelinePerson`). Call `user`; if it fails and the client has `mcp_auth`, log in
+with that and call `user` again. Then confirm the account with `account` search ([e9-mcp](../e9-mcp/SKILL.md#step-0--log-in-always-first)).
 
 Rule: If engine9 MCP is not connected in this session, `mcp_auth` fails, or the
 account is not found, **stop and ask the user** how to proceed. Do not fall back
@@ -65,6 +66,47 @@ touch, not the SMS transaction.
 
 Rule: Say transaction, never donation, in field and schema talk. Never add
 last-click revenue and First Touch revenue together.
+
+## Guide a beginner
+
+Use this when the person knows their campaigns but not engine9 tables
+([e9-getting-started](../e9-getting-started/SKILL.md)). You run every query in
+[Workflow](#workflow); they see plain words and a few numbers.
+
+**Before the first query, ask for:**
+
+- The organization, and the exact source code or codes. If they know only part
+  of a code, search `source_code_dictionary.source_code` and let them pick.
+- The two numbers they are comparing, and where they saw each one.
+
+**Then take one step at a time:**
+
+| Step | Say you are | Tell them afterwards | Stop and talk if |
+| --- | --- | --- | --- |
+| 1 | "Checking that First Touch is up to date, and which version your report uses." | Whether the numbers they see are First Touch at all | The report is in legacy mode, the model tables are missing, or the model is older than the gifts. That is the answer, or most of it |
+| 2 | "Finding everyone who gave through this code." | How many people and how much | The total does not match the revenue they see. Settle that first |
+| 3 | "Looking up where First Touch credited those people." | The top few codes that got the credit, with people and dollars | They recognize a code as wrong or mislabeled |
+| 4 | "Looking at what those people did before this gift." | The usual story, for example "most were on your email list for a year" | They want to see one person's history as an example |
+| 5 | "Sorting them by reason." | People and dollars per reason, in the words below | |
+
+**The reasons in plain words** (the numbers are the [Buckets](#buckets)):
+
+| Bucket | Say |
+| --- | --- |
+| 1 | "First Touch hasn't been run since these gifts came in." |
+| 2 | "Someone assigned these people to a different code on purpose." |
+| 3 | "Your CRM already had them, with an earlier source." |
+| 4 | "They had already heard from you, or given, on the same channel." |
+| 5 | "You already knew them by their email (or phone), so they weren't new." |
+| 6 | "Two different codes on the same day. Check that the message and its donation link use the same code." |
+| 7 | "Brand new people. These are credited to this code, as you expected." |
+
+Rule: Do not call the difference an error until a bucket shows one. Buckets 1
+and 6 can be fixed. Buckets 3, 4, and 5 are First Touch working as intended.
+
+Rule: Do not rerun a model or change an override for a beginner on your own
+initiative. Say what it would change and offer it, or suggest they ask their
+engine9 contact.
 
 ## Workflow
 

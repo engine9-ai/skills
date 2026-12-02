@@ -6,6 +6,7 @@ This directory contains public skills for working with engine9 deployments, data
 
 | Task | Skill |
 | --- | --- |
+| **Start here: help a person who is new to engine9** | [Getting started](e9-getting-started/SKILL.md) |
 | Install a plugin on accounts | [Plugin install](e9-plugin/SKILL.md) |
 | Add custom fields to a plugin's people or transaction pull | [Custom fields](e9-custom-fields/SKILL.md) |
 | Upgrade databases after a core or schemas release | [Upgrades](e9-upgrade/SKILL.md) |
@@ -43,6 +44,7 @@ When using an engine9 MCP server, discover plugins, methods, and tool parameters
 
 | Skill | Path | Use when |
 | --- | --- | --- |
+| Getting started | [e9-getting-started/SKILL.md](e9-getting-started/SKILL.md) | First engine9 task in a conversation, above all for someone new to MCP or engine9: pick the account, choose the skill, walk through it in plain words |
 | Plugin install | [e9-plugin/SKILL.md](e9-plugin/SKILL.md) | Deploy a package path onto one account or all children of a parent via MCP `plugin` |
 | Custom fields | [e9-custom-fields/SKILL.md](e9-custom-fields/SKILL.md) | Append vendor custom fields to `people_custom_fields` / `transaction_custom_fields`; hard stop when the setting does not exist |
 | Create plugin or schema plugin | [create-engine9-plugin/SKILL.md](create-engine9-plugin/SKILL.md) | Implement `@engine9/schemas/*` packages and `@engine9/plugins/*` native plugins |
