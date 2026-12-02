@@ -5,7 +5,7 @@ description: Create a Folio folio from a client request (a pasted or forwarded e
 
 # Folio request intake
 
-A folio is one piece of work (a support ticket, an integration request, a client project) kept as a folder in Folio: `folio.json`, a README, `comms/` with the whole conversation, and sub-folios for the steps. This skill turns a client request into a folio that the next person can pick up without re-reading the thread. Use it whenever a user hands you a request and asks for a folio; for reviewing or updating an existing folio, use Folio's `review_folio` and the guide instead.
+A folio is one piece of work (a support ticket, an integration request, a client project) kept as a folder in Folio: `folio.json`, a README, `comms/` with the whole conversation, and sub-folios for the steps. This skill turns a client request into a folio that the next person can pick up without re-reading the thread. Use it whenever a user hands you a request and asks for a folio; for reviewing or updating an existing folio, checking client drafts or writing to a client, use [Folios](../e9-folio/SKILL.md) instead.
 
 ## Quick reference
 
@@ -42,6 +42,8 @@ A folio is one piece of work (a support ticket, an integration request, a client
 Folio is its own MCP server, separate from the engine9 MCP. It can be hosted at any domain. Signing in to engine9 does not sign you in to Folio.
 
 Rule: The Folio MCP URL is not fixed. Ask the user, or their Folio admin, for the URL of the Folio server they use, and use the one they give you.
+
+If the Folio tools are already listed (for example as a connector), skip to the `whoami` step.
 
 1. Call `mcp_auth` on the Folio MCP with `{}`. Complete the sign-in in the browser with your own account.
 2. Call `folio_read` with `whoami`. Confirm `email` is the person you act for, and that `folders` lists the folders you need.
@@ -164,7 +166,7 @@ Rule: Body text must not carry donors', members' or customers' personal data. Cl
 - Small things to tick off go on the checklist (`update_checklist`), not in folios.
 - Post an agent report (`add_comment`, `kind: "agent"`): what was created, the engine9 account, what context is still unset, the waiting-clock note, and that nothing was sent to the client.
 
-Rule: Do not draft or send a client message unless the user asks. When asked, use `draft_client_message`; send only with `folio_send_client` after the user says to.
+Rule: Do not draft or send a client message unless the user asks. When asked, follow [Write to a client](../e9-folio/SKILL.md#write-to-a-client).
 
 ### 8. Tell the user
 
@@ -202,6 +204,7 @@ Rule: Do not delete folders or move items to Trash unless the user asks, includi
 
 ## Related documentation
 
+- [Folios](../e9-folio/SKILL.md)
 - [Folio guide](https://github.com/engine9-ai/folio/blob/main/GUIDE.md)
 - [MCP tools and account discovery](../e9-mcp/SKILL.md)
 - [CLI and account scope](../e9-cli/SKILL.md)

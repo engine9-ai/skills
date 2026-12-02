@@ -5,7 +5,7 @@ description: Turn a folio's client request into an engine9 flow a person can tes
 
 # Folio to flow
 
-A folio holds a client's request and its context. The flow that does the work runs on engine9 and Frakture. This skill connects them: you (the agent) read the folio, write the flow and its transforms, and list the flow on the folio. A person then opens the link in Conductor, starts a step-through run, and tests each task.
+A folio holds a client's request and its context. The flow that does the work runs on engine9 and Frakture. This skill connects them: you (the agent) read the folio, write the flow and its transforms, and list the flow on the folio. A person then opens the link in Conductor, starts a step-through run, and tests each task. Folio basics, sub-folios and client messages are in [Folios](../e9-folio/SKILL.md).
 
 **The split:** agents create and edit flows; people run and debug them. Do not start runs unless the user asks.
 
@@ -30,6 +30,8 @@ A folio holds a client's request and its context. The flow that does the work ru
 Folio is its own MCP server, separate from the engine9 MCP. It can be hosted at any domain. Signing in to engine9 does not sign you in to Folio.
 
 Rule: The Folio MCP URL is not fixed. Ask the user, or their Folio admin, for the URL of the Folio server they use, and use the one they give you.
+
+If the Folio tools are already listed (for example as a connector), skip to the `whoami` step.
 
 1. Call `mcp_auth` on the Folio MCP with `{}`. Complete the sign-in in the browser with your own account.
 2. Call `folio_read` with `whoami`. Confirm `email` is the person you act for and that `folders` lists the client folders you need.
@@ -185,6 +187,7 @@ Rule: Edit a flow already listed on the folio instead of creating a second one.
 ## Related documentation
 
 - [Flow authoring](../e9-dev-tasks/flow-authoring.md)
+- [Folios](../e9-folio/SKILL.md)
 - [Folio request intake](../e9-folio-request/SKILL.md)
 - [MCP tools](../e9-mcp/SKILL.md)
 - [Folio guide](https://github.com/engine9-ai/folio/blob/main/GUIDE.md)
