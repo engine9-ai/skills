@@ -30,6 +30,7 @@ finds the people for whom that is not true and says why.
 | Why the numbers differ | [Concepts](#concepts) |
 | Run the diagnosis | [Workflow](#workflow) |
 | Name the reason per person | [Buckets](#buckets) |
+| First Touch credited a blank code | [Why a blank source code is kept](#why-a-blank-source-code-is-kept) |
 | Write up the answer | [What to tell the requester](#what-to-tell-the-requester) |
 
 ## Step 0 — Connect through MCP
@@ -50,7 +51,7 @@ or any other local config or shell route to find the account or run SQL.
 | Unit | one transaction | one person, then all their transactions |
 | Picks | the code on the transaction | the code on the person's **earliest** timeline entry |
 | Column on the source code grid | `Revenue`, `Initial Rev.` | `First Touch – person count / revenue`; `Origin People / Origin Revenue` only when `summary_model_kind = current` |
-| Tables | `transaction_summary.transaction_source_code`, `source_code_summary.revenue` | `model_first_touch_person`, `model_first_touch_transaction`, `model_first_touch_*_stats` |
+| Tables | `transaction.final_source_code_id` (the code on `source_code_dictionary`), `source_code_summary.revenue` | `model_first_touch_person`, `model_first_touch_transaction`, `model_first_touch_*_stats` |
 
 So a code's First Touch revenue drops below its last-click revenue whenever a
 donor on that code was already on the file, and rises above it whenever people
@@ -95,14 +96,18 @@ Use this when the person knows their campaigns but not engine9 tables
 | --- | --- |
 | 1 | "First Touch hasn't been run since these gifts came in." |
 | 2 | "Someone assigned these people to a different code on purpose." |
-| 3 | "Your CRM already had them, with an earlier source." |
-| 4 | "They had already heard from you, or given, on the same channel." |
-| 5 | "You already knew them by their email (or phone), so they weren't new." |
-| 6 | "Two different codes on the same day. Check that the message and its donation link use the same code." |
-| 7 | "Brand new people. These are credited to this code, as you expected." |
+| 3 | "Your CRM has a record for them from about the same day as the gift, with no source code. We can't tell from the dates whether they were added first and then gave, or gave first and were then added. If they were added first, blank is the right answer. If the gift came first, this code is, and you can assign it with an override." |
+| 4 | "Your CRM already had them, with an earlier source." |
+| 5 | "They had already heard from you, or given, on the same channel." |
+| 6 | "You already knew them by their email (or phone), so they weren't new." |
+| 7 | "Two different codes on the same day. Check that the message and its donation link use the same code." |
+| 8 | "Brand new people. These are credited to this code, as you expected." |
 
 Rule: Do not call the difference an error until a bucket shows one. Buckets 1
-and 6 can be fixed. Buckets 3, 4, and 5 are First Touch working as intended.
+and 7 are worth raising with their engine9 contact. Buckets 4, 5, and 6 are First
+Touch working as intended. Bucket 3 is also working as intended, but it leaves
+the client a question only they can answer: how did these people get into the
+CRM? See [Why a blank source code is kept](#why-a-blank-source-code-is-kept).
 
 Rule: Do not rerun a model or change an override for a beginner on your own
 initiative. Say what it would change and offer it, or suggest they ask their
@@ -137,23 +142,31 @@ SELECT MAX(date_of_source) AS latest_credit FROM model_first_touch_person;
 
 SELECT COUNT(*) AS cohort_transactions,
        SUM(mt.transaction_id IS NULL) AS not_in_model
-FROM transaction_summary t
-LEFT JOIN model_first_touch_transaction mt ON mt.transaction_id = t.transaction_id
-WHERE t.transaction_source_code IN ('<CODE_1>', '<CODE_2>');
+FROM transaction t
+JOIN source_code_dictionary lc ON lc.source_code_id = t.final_source_code_id
+LEFT JOIN model_first_touch_transaction mt ON mt.transaction_id = t.id
+WHERE lc.source_code IN ('<CODE_1>', '<CODE_2>');
 ```
 
 ### 2. Cohort
 
 ```sql
 SELECT t.person_id,
-       t.transaction_source_code,
+       lc.source_code AS last_click_code,
        COUNT(*)    AS transactions,
        SUM(t.amount) AS amount,
        MIN(t.ts)   AS first_ts
-FROM transaction_summary t
-WHERE t.transaction_source_code IN ('<CODE_1>', '<CODE_2>')
-GROUP BY t.person_id, t.transaction_source_code;
+FROM transaction t
+JOIN source_code_dictionary lc ON lc.source_code_id = t.final_source_code_id
+WHERE lc.source_code IN ('<CODE_1>', '<CODE_2>')
+GROUP BY t.person_id, lc.source_code;
 ```
+
+Rule: Use `transaction` joined to `source_code_dictionary` here, not
+`transaction_summary`. On many accounts `transaction_summary` is an older view
+with `person_id_int`, which is not the `person_id` the models use, and it has no
+`person_id` column. `final_source_code_id` is the last-click code after any
+override.
 
 Totals should match the grid's last-click `Revenue`. If they do not, the
 question is last click, not First Touch: go to
@@ -166,15 +179,16 @@ rows. Read both.
 
 ```sql
 -- Where the cohort's own last-click transactions were credited
-SELECT t.transaction_source_code AS last_click_code,
+SELECT lc.source_code            AS last_click_code,
        d.source_code             AS first_touch_code,
        mt.reason,
        COUNT(*)                  AS transactions,
        SUM(t.amount)             AS amount
-FROM transaction_summary t
-LEFT JOIN model_first_touch_transaction mt ON mt.transaction_id = t.transaction_id
+FROM transaction t
+JOIN source_code_dictionary lc ON lc.source_code_id = t.final_source_code_id
+LEFT JOIN model_first_touch_transaction mt ON mt.transaction_id = t.id
 LEFT JOIN source_code_dictionary d ON d.source_code_id = mt.source_code_id
-WHERE t.transaction_source_code IN ('<CODE_1>', '<CODE_2>')
+WHERE lc.source_code IN ('<CODE_1>', '<CODE_2>')
 GROUP BY 1, 2, 3
 ORDER BY amount DESC;
 
@@ -182,8 +196,10 @@ ORDER BY amount DESC;
 SELECT d.source_code AS first_touch_code, mp.reason,
        MIN(mp.date_of_source) AS min_date, MAX(mp.date_of_source) AS max_date,
        COUNT(DISTINCT mp.person_id) AS people
-FROM (SELECT DISTINCT person_id FROM transaction_summary
-      WHERE transaction_source_code IN ('<CODE_1>', '<CODE_2>')) c
+FROM (SELECT DISTINCT t.person_id
+      FROM transaction t
+      JOIN source_code_dictionary lc ON lc.source_code_id = t.final_source_code_id
+      WHERE lc.source_code IN ('<CODE_1>', '<CODE_2>')) c
 LEFT JOIN model_first_touch_person mp ON mp.person_id = c.person_id
 LEFT JOIN source_code_dictionary d ON d.source_code_id = mp.source_code_id
 GROUP BY 1, 2
@@ -201,10 +217,11 @@ what First Touch picked.
 
 ```sql
 WITH c AS (
-  SELECT person_id, MIN(ts) AS gift_ts
-  FROM transaction_summary
-  WHERE transaction_source_code IN ('<CODE_1>', '<CODE_2>')
-  GROUP BY person_id
+  SELECT t.person_id, MIN(t.ts) AS gift_ts
+  FROM transaction t
+  JOIN source_code_dictionary lc ON lc.source_code_id = t.final_source_code_id
+  WHERE lc.source_code IN ('<CODE_1>', '<CODE_2>')
+  GROUP BY t.person_id
 )
 SELECT c.person_id,
        c.gift_ts,
@@ -228,12 +245,13 @@ first:
 
 ```sql
 WITH c AS (
-  SELECT person_id, MIN(ts) AS gift_ts
-  FROM transaction_summary
-  WHERE transaction_source_code IN ('<CODE_1>', '<CODE_2>')
-  GROUP BY person_id
+  SELECT t.person_id, MIN(t.ts) AS gift_ts
+  FROM transaction t
+  JOIN source_code_dictionary lc ON lc.source_code_id = t.final_source_code_id
+  WHERE lc.source_code IN ('<CODE_1>', '<CODE_2>')
+  GROUP BY t.person_id
 )
-SELECT tl.entry_type_id, d.source_code, i.input_type, i.name AS input_name,
+SELECT tl.entry_type_id, d.source_code, i.input_type, i.remote_input_name AS input_name,
        COUNT(*) AS entries, COUNT(DISTINCT tl.person_id) AS people,
        MIN(tl.ts) AS min_ts, MAX(tl.ts) AS max_ts
 FROM c
@@ -260,15 +278,66 @@ Assign every cohort person to exactly one bucket, first match wins.
 | --- | --- | --- | --- |
 | 1 | Not in model | no `model_first_touch_person` row, or transaction missing from `model_first_touch_transaction` | Model has not run since the load. Rerun First Touch. |
 | 2 | Source code override | `reason` = `Source Code Override` | Someone put this person on an override file. Overrides beat the rule. |
-| 3 | CRM origin first | credited entry is `CRM_ORIGIN` (`entry_type_id` 1) dated before the gift | The CRM already had them, with an earlier origin code. |
-| 4 | Already on file, same channel | earlier entries on the same channel (an earlier SMS send or transaction on another code) | Not new to the program. First Touch is that earlier code. |
-| 5 | Already on file, other identifier | earlier entries came from an email or phone the person also holds (`emails` > 0 and `phones` > 0, earliest entry is on the other channel) | Identity merged an existing subscriber or donor with the SMS donor. |
-| 6 | Same-day tie | earliest entry is the same day as the gift, with a different code (e.g. the send carries a different code than the transaction) | Entry ordering or coding mismatch, not prior history. Check codes on the send vs the payment link. |
-| 7 | Genuinely new | no earlier entries, credited to this code | Matches. These are the people the requester expected. |
+| 3 | Blank CRM record dated with the gift | credited code is blank, credited entry is `CRM_ORIGIN` (`entry_type_id` 1) at midnight on the gift's day or the day before, and nothing else came earlier | The CRM record has a date but no time and no source code, so it sorts before the gift. Whether it really came first is unknown. Blank may be correct: [Why a blank source code is kept](#why-a-blank-source-code-is-kept). |
+| 4 | CRM origin first | credited entry is `CRM_ORIGIN` (`entry_type_id` 1) dated before the gift | The CRM already had them, with an earlier origin, whose code can be blank. |
+| 5 | Already on file, same channel | earlier entries on the same channel (an earlier SMS send or transaction on another code) | Not new to the program. First Touch is that earlier code. |
+| 6 | Already on file, other identifier | earlier entries came from an email or phone the person also holds (`emails` > 0 and `phones` > 0, earliest entry is on the other channel) | Identity merged an existing subscriber or donor with the SMS donor. |
+| 7 | Same-day tie | earliest entry is the same day as the gift, with a different code (e.g. the send carries a different code than the transaction) | Entry ordering or coding mismatch, not prior history. Check codes on the send vs the payment link. |
+| 8 | Genuinely new | no earlier entries, credited to this code | Matches. These are the people the requester expected. |
+
+Rule: Check bucket 3 before bucket 4. Both are credited to a CRM entry that sorts
+before the gift, but in bucket 4 the CRM clearly had the person first, and in
+bucket 3 the dates are too close to tell. Gift
+times are stored in UTC, so an evening gift in the US can be one day later than
+the CRM's date.
+
+Rule: Read `reason` from `model_first_touch_person`. On
+`model_first_touch_transaction` it can be null.
 
 Then add the other direction: First Touch revenue on a code can include
 **later** transactions by people it acquired, on other codes. Those raise First
 Touch above last click and are not an error.
+
+### Why a blank source code is kept
+
+First Touch credits the earliest entry even when its source code is blank. This
+is intentional. Skipping to the next entry that has a code would hide the gap:
+the report would look complete, and nobody would see that people are entering
+the CRM without a source code. A blank row keeps that visible, so someone can
+decide what to do about it.
+
+A blank CRM entry dated with the gift (bucket 3) fits two different histories:
+
+| | What happened | Correct First Touch |
+| --- | --- | --- |
+| A | Person uploaded to the email tool or CRM, with a source code or none → email sent → gift received | The upload's code. If the upload had none, **blank is correct**: the gift's code produced the gift, but it did not bring the person in |
+| B | Gift received with source code `<XYZ>` → exported from the donation platform → uploaded to the CRM | `<XYZ>`. The CRM record exists only because of the gift |
+
+Both can leave the same timeline: a CRM entry with a date, no time, and no code,
+next to a gift with a code. engine9 cannot tell A from B on that alone, so it
+does not guess. Crediting `<XYZ>` every time would be wrong for everyone in A.
+
+Evidence that can settle it:
+
+- A send to the person before the gift points to A. No send on the timeline does
+  not prove B, because sends may not be loaded.
+- The client knows how records get in: a list upload that day points to A, a
+  routine sync from the donation platform points to B.
+- The CRM itself may hold a creation time or a record source that engine9 did
+  not load.
+
+**To change the credit, use a source code override.** When the client confirms B,
+list those people with `<XYZ>` on a source code override file. The
+`SOURCE_CODE_OVERRIDE` entry beats the rule in every shipped model, and `reason`
+then reads `Source Code Override`
+([e9-model](../e9-model/SKILL.md#models-engine9-ships)). It applies to the person,
+so all their transactions follow. Overriding the code on the transaction changes
+last click only; the blank CRM entry still comes first.
+
+Rule: Do not call a blank First Touch code a bug, and do not propose changing the
+model to skip blanks. Report the people and dollars, explain A and B, and offer
+the override. For future records, suggest the client put a source code on every
+upload to the CRM.
 
 ## What to tell the requester
 
