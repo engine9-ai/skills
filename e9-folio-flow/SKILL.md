@@ -1,11 +1,11 @@
 ---
 name: e9-folio-flow
-description: Turn a folio's client request into an engine9 flow a person can test in Conductor. Reads the folio's context (account_id, connections, the request and its examples), records the account on the folio (set_account), writes or edits the flow file and any row-transform plugin, lists the flow on the folio (add_flow), and hands back the Conductor flow link. Covers the usual shape (pull with a Frakture task, transform with engine9 InputWorker transform, push with a Frakture task, files handed over on S3), step-through runs, local transform iteration in the browser, and publishing. Use when the user says build a flow for this folio, set up the pipeline in this folio, or create/edit the flow for a client request.
+description: Turn a folio's client request into an engine9 flow a person can test in Conductor. Reads the folio's context (account_id, connections, the request and its examples), records the account on the folio (set_account), writes or edits the flow file and any row-transform plugin, lists the flow on the folio (add_flow), and hands back the Conductor flow link. Covers the usual shape (pull with a Frakture task, transform with engine9 InputWorker transform, push with a Frakture task, files handed over on S3), paused test runs, local transform iteration in the browser, and publishing. Use when the user says build a flow for this folio, set up the pipeline in this folio, or create/edit the flow for a client request.
 ---
 
 # Folio to flow
 
-A folio holds a client's request and its context. The flow that does the work runs on engine9 and Frakture. This skill connects them: you (the agent) read the folio, write the flow and its transforms, and list the flow on the folio. A person then opens the link in Conductor, starts a step-through run, and tests each task. Folio basics, sub-folios and client messages are in the Folio MCP's own skills: `folio_read` `{ "op": "guide", "skill": "review-folio" }`.
+A folio holds a client's request and its context. The flow that does the work runs on engine9 and Frakture. This skill connects them: you (the agent) read the folio, write the flow and its transforms, and list the flow on the folio. A person then opens the link in Conductor, starts a paused run, and checks each task before resuming it. Folio basics, sub-folios and client messages are in the Folio MCP's own skills: `folio_read` `{ "op": "guide", "skill": "review-folio" }`.
 
 **The split:** agents create and edit flows; people run and debug them. Do not start runs unless the user asks.
 
@@ -151,7 +151,7 @@ Use `flow_id` instead of (or as well as) `source` once the flow is published. Th
 
 ### 6. What the person does in Conductor
 
-- **New step-through run:** every task is held; each runs only when they run it. Conductor records the run on the folio.
+- **Run paused** (the default in the flow builder): the run starts held at its first task, on the testing version (the latest save of the flow file). They check that task's files, then **Resume**. To hold a later task too, they pause it while an earlier one runs. **Run** instead runs the published version, as the schedule does. Conductor records the run on the folio.
 - Per task tab: see where it runs (Frakture or engine9) and as what, replace or sample its inputs, run it alone, read its output.
 - **Run locally** on the transform task: choose the folder holding the plugin file; it runs in the browser on a masked sample (or the fixture), with breakpoints. The result can go into the next task as a sample input (up to 5 MB). **Note in folio** posts what the run did.
 - **Run on scratch** on the transform task: the same, with the code from the folio's scratch workspace, run by the server.
