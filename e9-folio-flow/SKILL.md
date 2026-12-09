@@ -5,7 +5,7 @@ description: Turn a folio's client request into an engine9 flow a person can tes
 
 # Folio to flow
 
-A folio holds a client's request and its context. The flow that does the work runs on engine9 and Frakture. This skill connects them: you (the agent) read the folio, write the flow and its transforms, and list the flow on the folio. A person then opens the link in Conductor, starts a step-through run, and tests each task. Folio basics, sub-folios and client messages are in [Folios](../e9-folio/SKILL.md).
+A folio holds a client's request and its context. The flow that does the work runs on engine9 and Frakture. This skill connects them: you (the agent) read the folio, write the flow and its transforms, and list the flow on the folio. A person then opens the link in Conductor, starts a step-through run, and tests each task. Folio basics, sub-folios and client messages are in the Folio MCP's own skills: `folio_read` `{ "op": "guide", "skill": "review-folio" }`.
 
 **The split:** agents create and edit flows; people run and debug them. Do not start runs unless the user asks.
 
@@ -187,7 +187,6 @@ Rule: Edit a flow already listed on the folio instead of creating a second one.
 ## Related documentation
 
 - [Flow authoring](../e9-dev-tasks/flow-authoring.md)
-- [Folios](../e9-folio/SKILL.md)
-- [Folio request intake](../e9-folio-request/SKILL.md)
+- Folio skills: `folio_read` `guide` on the Folio MCP (`review-folio`, `new-request`)
 - [MCP tools](../e9-mcp/SKILL.md)
 - [Folio guide](https://github.com/engine9-ai/folio/blob/main/GUIDE.md)
