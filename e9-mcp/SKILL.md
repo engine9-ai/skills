@@ -26,6 +26,7 @@ The engine9 MCP server exposes authenticated, account-scoped tools for discovery
 | Set a remote dataflow cron | `task` `action: "setSchedule"` with `flow_id` and `cron` (admin). Empty `cron` clears it |
 | Put a flow file on the Frakture scheduler (create or update its dataflow) | `task` `action: "publishFlow"` with `flow_path` (engine9-accounts/ on the server) or `definition` + `source` (file anywhere). Admin, on demand. [Publish a flow file](#publish-a-flow-file-as-a-remote-dataflow) |
 | Diagnose generated queries | The response's top-level `sql` field |
+| Give one s3:// or r2:// file to someone outside the account (time-limited, limited downloads) | `file` `command: "share"` — [e9-share-link](../e9-share-link/SKILL.md). Confirm with the user first |
 | Debug an input (table, store files, download, record count and sample) | `input` — [Input](#input). Caller supplies `input_type`. Third parties: `files` then `download` by `input_id` (no AWS) |
 | Legacy report folders | Do not call unless the user explicitly asked. Never code reports against them. [Legacy report folders](../e9-reports/legacy-folders.md) |
 

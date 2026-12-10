@@ -22,6 +22,7 @@ This directory contains public skills for working with engine9 deployments, data
 | Structure inputs (forms, blasts, ads, SQL, …) | [Input files](e9-input/SKILL.md) |
 | Map payment records | [Transaction mapping](inputs/transaction-mapping/SKILL.md) |
 | Build or consume exports | [Exports](e9-export/SKILL.md) |
+| Share a file with a person or agent, or receive a share link | [Share links](e9-share-link/SKILL.md) |
 | Add a site to Delegate sign-in, or brand it | [Delegate Domains](e9-delegate-domain/SKILL.md) |
 | Review a folio, file a client request, write to a client | Folio MCP: `folio_read` `guide` ([pointer](e9-folio/SKILL.md)) |
 | Build the flow for a folio's request | [Folio to flow](e9-folio-flow/SKILL.md) |
@@ -68,6 +69,7 @@ When using an engine9 MCP server, discover plugins, methods, and tool parameters
 | Person remotes | [e9-person-remote/SKILL.md](e9-person-remote/SKILL.md) | Work with plugin-scoped `person_remote` rows, identity loading, and export joins |
 | Exports | [e9-export/SKILL.md](e9-export/SKILL.md) | Understand tables, ID files, metadata, and entry types in an export |
 | Export building | [e9-export/building.md](e9-export/building.md) | Create, run, and debug exports with `e9 exportworker` |
+| Share links | [e9-share-link/SKILL.md](e9-share-link/SKILL.md) | Hand one `s3://` or `r2://` file to a person or agent for a limited time and number of downloads (bearer, or named people via Delegate); receive one as an agent: look, sign in, redeem, download |
 | Inventory | [e9-inventory/SKILL.md](e9-inventory/SKILL.md) | Run warehouse inventory and monthly statistics with `e9 inventoryworker` |
 | Delegate Domains | [e9-delegate-domain/SKILL.md](e9-delegate-domain/SKILL.md) | Register, brand, disable, or hand over a Domain on Delegate sign-in; DNS TXT proof; required contact email |
 | Folios | [e9-folio/SKILL.md](e9-folio/SKILL.md) | Pointer only. Folio's own skills (`review-folio`, `new-request`, `copy-in-work`) are served by the Folio MCP: `folio_read` `{ "op": "guide" }` |
