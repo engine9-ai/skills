@@ -259,6 +259,8 @@ export default { tables };
 
 ### Segment definition clauses
 
+Any part of a plugin that selects people (who a transform reads, who an export sends, who a segment holds) returns a segment definition, never SQL. See [e9-segment-definition](../e9-segment-definition/SKILL.md).
+
 Publish each person predicate once on `segmentDefinitionClauses`, in `segmentDefinitionClauses.js`, and put it on the default export:
 
 ```javascript

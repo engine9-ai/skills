@@ -382,6 +382,8 @@ Rule: Analyze a table with MCP `analyze`. Sample min/max are not full-table aggr
 
 ## Related documentation
 
+- To choose a set of people, wrap the query object in a segment definition: [e9-segment-definition](../e9-segment-definition/SKILL.md).
+
 | Topic | Documentation |
 | --- | --- |
 | Additional expression round-trips | [Examples](examples.md) |

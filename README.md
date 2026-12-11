@@ -15,6 +15,7 @@ This directory contains public skills for working with engine9 deployments, data
 | Connect Cursor and choose account scope | [CLI](e9-cli/SKILL.md) |
 | Select and call MCP tools | [MCP](e9-mcp/SKILL.md) |
 | Query data with EQL | [EQL](e9-eql/SKILL.md) |
+| Choose people (any people query, in code or MCP) | [Segment definitions](e9-segment-definition/SKILL.md) |
 | Schedule work through REST | [Task API](e9-tasks-api/SKILL.md) |
 | Author task flows | [Dev tasks](e9-dev-tasks/SKILL.md) |
 | Understand person activity | [Timeline](e9-timeline/SKILL.md) |
@@ -53,6 +54,7 @@ When using an engine9 MCP server, discover plugins, methods, and tool parameters
 | MCP tools | [e9-mcp/SKILL.md](e9-mcp/SKILL.md) | Select native MCP tools, discover accounts, install plugins, or use task fallback |
 | API keys | [e9-api-key/SKILL.md](e9-api-key/SKILL.md) | Manage generic non-session `e9key_` authentication and scopes for forms, inbound APIs, and Task API |
 | EQL | [e9-eql/SKILL.md](e9-eql/SKILL.md) | Write engine9 Query Language expressions and query objects or call MCP `eql` |
+| Segment definitions | [e9-segment-definition/SKILL.md](e9-segment-definition/SKILL.md) | The only way to choose people: in workers, plugins, flows, and MCP. Never hand-write person SQL or UNIONs |
 | Task API | [e9-tasks-api/SKILL.md](e9-tasks-api/SKILL.md) | Schedule predefined flows by `flow_id` or on-demand tasks by `path` and `method` over REST |
 | Dev tasks | [e9-dev-tasks/SKILL.md](e9-dev-tasks/SKILL.md) | Design JSON5 flows or develop TaskWorker and SQLTaskManager; developers only |
 | Timeline | [e9-timeline/SKILL.md](e9-timeline/SKILL.md) | Understand person activity entries, entry types, queries, and missing-entry diagnosis |

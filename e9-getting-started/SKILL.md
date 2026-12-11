@@ -75,7 +75,7 @@ With several accounts open, the same question has a different answer in each.
 | "What has this person done?", "why is this person here?" | [e9-timeline](../e9-timeline/SKILL.md) |
 | "Why are these two people one record?" | [e9-person-id](../e9-person-id/SKILL.md) |
 | "Build me a report" | [e9-reports](../e9-reports/SKILL.md) |
-| "Count or list people who…" | [e9-eql](../e9-eql/SKILL.md) and the MCP `segment` tool |
+| "Count or list people who…", or any time code needs a set of people | [e9-segment-definition](../e9-segment-definition/SKILL.md) and the MCP `segment` tool |
 | Anything about a tool's parameters or an error it returned | [e9-mcp](../e9-mcp/SKILL.md) |
 
 ### Walk through a longer question
