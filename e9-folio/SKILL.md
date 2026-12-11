@@ -16,5 +16,7 @@ Folio's skills now ship with the Folio MCP server, next to the operations they d
 | Review a folio, find client drafts, write to a client | `review-folio` |
 | Open a folio from a client request | `new-request` |
 | Copy a ticket in from Asana, Trello, Jira and others | `copy-in-work` |
+| Write a client message for the folio's channel (email, an Asana comment, a Slack message) | `compose-email`, `compose-asana`, `compose-slack` |
+| Post a draft to Asana or Slack yourself, mark it sent, copy the client's answers back | `post-to-channel` |
 
 To build the engine9 flow for a folio's request, use [Folio to flow](../e9-folio-flow/SKILL.md).

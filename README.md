@@ -72,7 +72,7 @@ When using an engine9 MCP server, discover plugins, methods, and tool parameters
 | Share links | [e9-share-link/SKILL.md](e9-share-link/SKILL.md) | Hand one `s3://` or `r2://` file to a person or agent for a limited time and number of downloads (bearer, or named people via Delegate); receive one as an agent: look, sign in, redeem, download |
 | Inventory | [e9-inventory/SKILL.md](e9-inventory/SKILL.md) | Run warehouse inventory and monthly statistics with `e9 inventoryworker` |
 | Delegate Domains | [e9-delegate-domain/SKILL.md](e9-delegate-domain/SKILL.md) | Register, brand, disable, or hand over a Domain on Delegate sign-in; DNS TXT proof; required contact email |
-| Folios | [e9-folio/SKILL.md](e9-folio/SKILL.md) | Pointer only. Folio's own skills (`review-folio`, `new-request`, `copy-in-work`) are served by the Folio MCP: `folio_read` `{ "op": "guide" }` |
+| Folios | [e9-folio/SKILL.md](e9-folio/SKILL.md) | Pointer only. Folio's own skills (`review-folio`, `new-request`, `copy-in-work`, `compose-<channel>`, `post-to-channel`) are served by the Folio MCP: `folio_read` `{ "op": "guide" }` |
 | Folio to flow | [e9-folio-flow/SKILL.md](e9-folio-flow/SKILL.md) | From a folio: set its account, write the flow and transform plugin, list the flow on the folio, hand over the Conductor link |
 | Reports | [e9-reports/SKILL.md](e9-reports/SKILL.md) | Install JSON dashboards, list filters, execute reports, or open [GitHub-hosted sample definitions](e9-reports/samples/messaging/README.md) |
 
