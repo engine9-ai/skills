@@ -33,6 +33,9 @@ The engine9 Task API schedules predefined flows and on-demand worker methods ove
 | Poll task runs | `POST /task_runs/filter` |
 | Count matching flow runs | `POST /flow_runs/count` |
 | Status-pill totals | `POST /flow_runs/metrics` |
+| Look up a Frakture console job (`console.frakture.com/app/<account>/job#job_list_id=…&job_id=…`) | Frakture jobs are engine9 task runs: `job_list_id` = `flow_run_id`, `job_id` = `task_run_id`, and the URL's `<account>` is the `account_id`. MCP `task` `action: "get"` (options, errors, resolved_options), `"log"`, or `"listTasks"` with the `flow_run_id`. REST: `GET /task_runs/:id`, `GET /task_runs/:id/log` |
+
+A Frakture console job lives in the account named in its URL. With the wrong account the call returns "Task run not found". A `multiaccount` URL names the console view, not the job's account, so get the real account from the user or from a `list` with `parent_account_id`. Do not query Frakture's Mongo directly or SSH to a job server to read a job.
 
 **Rule:** Do not mix Task API key authentication with MCP session authentication.
 
