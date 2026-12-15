@@ -11,7 +11,8 @@ description: >-
   attribution issue. Explains that `source_code_summary.origin_*` is either
   legacy (`source_code_stats`) or the current first-touch model depending on
   `summary_model_kind`, how acquisition cost overrides change the view, and
-  how to diagnose origin revenue that differs between surfaces.
+  how to diagnose origin revenue that differs between surfaces. For a general
+  "attribution isn't working" report, start with e9-attribution-debug.
 ---
 
 # engine9 source codes
@@ -308,6 +309,10 @@ Details and method comparison: [attribution.md](attribution.md).
 ## Troubleshooting
 
 ### Last-click pipeline debug (A–F)
+
+Rule: For a general "attribution isn't working" report, start with
+[e9-attribution-debug](../e9-attribution-debug/SKILL.md). It checks job output
+and channel coverage first, which settles most reports. Come here for one code.
 
 Use this when diagnosing a **Source coding / attribution** issue (wrong/zero attributed revenue, message not credited, source code missing in engine9). Diagnose from the live link and payment platform first; SQL confirms a named code. Do **not** inspect application code.
 

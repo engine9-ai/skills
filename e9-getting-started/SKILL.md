@@ -6,7 +6,8 @@ description: >-
   the account, explain engine9 terms in plain words, walk through a multi-step
   question one step at a time, match common questions ("why did this code raise
   nothing", "where did these donors come from", "first touch looks wrong") to
-  the right skill, and which actions need a clear yes first. Read before the
+  the right skill (attribution not working → e9-attribution-debug), and which
+  actions need a clear yes first. Read before the
   first engine9 task in a conversation.
 ---
 
@@ -68,8 +69,9 @@ With several accounts open, the same question has a different answer in each.
 
 | They say something like | Read |
 | --- | --- |
+| "Attribution isn't working", "attributed revenue is zero", "the jobs run but nothing is attributed", "our texts / ads get no credit" | [e9-attribution-debug](../e9-attribution-debug/SKILL.md). This is the most common request. Start here, not with code or job status |
 | "First touch doesn't match our revenue", "this code raised money but shows zero new donors", "where were these donors credited?" | [e9-first-touch-vs-last-click](../e9-first-touch-vs-last-click/SKILL.md), from [Guide a beginner](../e9-first-touch-vs-last-click/SKILL.md#guide-a-beginner) |
-| "What is this source code?", "a source code is missing or wrong", "revenue isn't attributed" | [e9-source-code](../e9-source-code/SKILL.md) |
+| "What is this source code?", "a source code is missing or wrong" | [e9-source-code](../e9-source-code/SKILL.md) |
 | "Which source brings in the best donors?", lifetime value, acquisition ROI | [e9-model](../e9-model/SKILL.md) |
 | "How did our emails, texts or ads do?" | [e9-global-message](../e9-global-message/SKILL.md) |
 | "What has this person done?", "why is this person here?" | [e9-timeline](../e9-timeline/SKILL.md) |

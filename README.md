@@ -62,6 +62,7 @@ When using an engine9 MCP server, discover plugins, methods, and tool parameters
 | Timeline files | [inputs/timeline/SKILL.md](inputs/timeline/SKILL.md) | Choose Timeline Raw or Timeline ID shapes and use `@engine9/input-tools` |
 | Input files | [e9-input/SKILL.md](e9-input/SKILL.md) | Produce one engine9 input per named inbound stream (form, email blast, ad, SQL table, extract) |
 | Transaction mapping | [inputs/transaction-mapping/SKILL.md](inputs/transaction-mapping/SKILL.md) | Map third-party payment data into the Transaction schema |
+| **Attribution not working** | [e9-attribution-debug/SKILL.md](e9-attribution-debug/SKILL.md) | The most common request. Triage "no attribution" / "attributed revenue is zero": warehouse, job output (green jobs that skipped), coverage by channel, then the A–F pipeline |
 | Source codes | [e9-source-code/SKILL.md](e9-source-code/SKILL.md) | Work with dictionaries, parsing, last-click attribution, and overrides |
 | First touch vs last click | [e9-first-touch-vs-last-click/SKILL.md](e9-first-touch-vs-last-click/SKILL.md) | Explain why a code's last-click revenue and First Touch revenue differ: cohort, where First Touch credited them, and why |
 | Global message tables | [e9-global-message/SKILL.md](e9-global-message/SKILL.md) | Read message engagement and attribution. Email always uses `global_message_summary` on `publish_date`. Ads and long-running types use `global_message_summary_by_date.date`. |
