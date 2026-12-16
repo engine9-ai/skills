@@ -147,7 +147,7 @@ The engine9 server keeps draft code in a scratch workspace and runs it in a sand
   "name": "<flow name>", "purpose": "<the client outcome, one line>" }
 ```
 
-Use `flow_id` instead of (or as well as) `source` once the flow is published. Then `list_flows` and give the user the flow's `url`: it opens the flow screen in Conductor with the folio beside it. Post an agent report (`add_comment`, `kind: "agent"`) naming the files you wrote and what is left to test.
+Use `flow_id` instead of (or as well as) `source` once the flow is published. Then `list_flows` and give the user the flow's `url`: it opens the flow screen in Conductor with the folio beside it. Post an agent report (`add_comment`, `kind: "agent"`): a one-line headline, then the files you wrote and what is left to test, each ask on its own line as `For <name>: …`. In the same `folio_write`, rewrite the folio's summary with `set_summary` (Folio's `review-folio` skill, "Keep the summary current").
 
 ### 6. What the person does in Conductor
 
