@@ -21,7 +21,7 @@ receiver can be a person in a browser or an agent with `curl`.
 | **Share** | The stored record: one file, who may fetch it, when, and how many times |
 | **Share link** | `https://<server>/share/<account_id>/e9s_…`. The `e9s_` token is the secret |
 | **Look** | Open the link (`GET`). Never counts as a download |
-| **Redeem** | Use the share once (`POST …/redeem`). Returns a download URL that lives 5 minutes |
+| **Redeem** | Use the share once (`POST …/redeem`). Returns a download URL that lives 5 minutes, longer for big files (up to an hour) |
 | **Bearer share** | Anyone holding the link can redeem it |
 | **Delegate share** | Only the named email addresses, after signing in through Delegate |
 
@@ -93,7 +93,7 @@ header, which is how agents arrive).
 `status` is `active`, `not_yet`, `expired`, `used_up` or `revoked`.
 
 `share_revoke` stops new redemptions at once. A download URL already handed
-out lives out its 5 minutes.
+out lives out its time.
 
 ## What the receiver sees
 
@@ -142,7 +142,7 @@ the page.
    { "url": "https://…", "expires_in": 300, "filename": "…", "size": 48211934, "etag": "\"…\"", "content_type": "…" }
    ```
 
-4. **Download** `url` within 5 minutes. It is the storage provider's own
+4. **Download** `url` within `expires_in` seconds (5 minutes, or up to an hour for a big file). A download that starts in time finishes however long it takes. It is the storage provider's own
    address (S3 or R2), so send no `Authorization` header to it. Retries and
    `Range` requests to resume work until it expires and use nothing further.
    Check `size` (and `etag` where you can) against what arrived.
