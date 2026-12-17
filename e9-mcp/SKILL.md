@@ -19,6 +19,7 @@ The engine9 MCP server exposes authenticated, account-scoped tools for discovery
 | Child-account history for billing (signup, disabled, active months) | `account` search with `history: true` |
 | Set an account's default warehouse | `account` `command: setDefaultWarehouse` with `remote_plugin_id` |
 | List, add, or remove an account's admins | `account` `command: listAdmins` / `addAdmin` / `removeAdmin` with `account_id` and `email` / `emails` |
+| "Sync admins" for an agency's clients (copy Frakture access into engine9 admins) | `account` `command: syncAdmins` with `parents` + `recursive: true`, `dry_run: true` first. Superadmin. [Sync admins from Frakture](#sync-admins-from-frakture) |
 | Use a purpose-built operation | The matching native MCP tool |
 | Run an on-demand worker method | `task` with `path` + `method` |
 | Run a predefined flow | `task` with `flow_id` |
@@ -289,6 +290,23 @@ An address the account has never seen is returned in `unknown` and not added, un
 ```json
 { "command": "addAdmin", "parents": ["<agency_account_id>"], "email": "new.hire@example.org", "allow_new": true, "dry_run": true }
 ```
+
+#### Sync admins from Frakture
+
+"Sync admins for all liftoff clients" (or mrss, new_blue, any agency) means **`command: syncAdmins`**: everyone who can open a client account in Frakture becomes an admin of that account's engine9 database. Superadmin only.
+
+- **Who counts.** Frakture access, by the same rule as Frakture sign-in: a direct user–account link, or membership of a user group that lists the account. Any access is enough for engine9 admin. Access to the agency (parent) account is not passed to its clients in Frakture, so it is not here either.
+- **Who is left out.** Frakture staff (`is_frakture_admin`, listed per account in `frakture_staff_left_out`): they are superadmins on engine9. Links that cannot sign in (no user, or an invite never accepted) are in `frakture_skipped`.
+- **It only adds.** An engine9 admin with no Frakture access is kept and listed in `not_in_frakture`. Remove them with `removeAdmin` only if the person asks.
+- **New people are added anyway** (it grants with `allow_new`): agency staff are not normally people in their clients' data, so each grant creates a person with a sign-in in that client database.
+- **Targets** are the enabled accounts, as for the other admin commands. `parents` without `recursive` is direct children only, so send `recursive: true` for "all clients". Disabled clients are skipped. A client with no database configured comes back `status: "no_database"` and is skipped (an engine9 admin is a row in that database).
+- **Steps.** Run it with `dry_run: true`. Show the person `summary` (accounts, `would_add`, `no_database`, failures) and the `would_add` emails per account. Run it again without `dry_run` only after they say yes. It is safe to repeat; run it again after Frakture access changes or new clients are added.
+
+```json
+{ "command": "syncAdmins", "parents": ["liftoff"], "recursive": true, "dry_run": true }
+```
+
+Several agencies at once: `"parents": ["mrss", "liftoff", "new_blue"]`. One account: `"account_id": "<id>"`. Each `results` row is `{ account_id, ok, status, frakture_users, would_add | added, already, unknown, not_in_frakture, frakture_staff_left_out, frakture_skipped }`, or `{ account_id, ok: false, error }`. The Frakture side is `GET /jsonapi/account_access` (frakture-service `data-layer/server/jsonapi/ACCOUNT-ACCESS.md`).
 
 **`command: plugins`** (default when `account_id` is set) — list plugins installed on one account with marketplace metadata merged onto each plugin.
 
