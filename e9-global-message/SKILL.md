@@ -22,6 +22,8 @@ The tables hold **published** messages only, from every channel and plugin. Draf
 
 Rule: Say **transaction**, never donation.
 
+Rule: Never read or join the `message` table. It is a deprecated fork and is being removed; its ids match nothing. Message identity is `global_message`: the transaction table's `final_message_id` / `recommended_message_id` (UUID) join `global_message.id`, and the integer `message_id` is the key the summary views and source-code tables use.
+
 Rule: Email sends, opens, and clicks always come from `global_message_summary` on `publish_date`. Do not use `global_message_summary_by_date` or its `date` column for email.
 
 Rule: `global_message_summary_by_date.date` is the day a statistic occurred. Use it for ads and other long-running message types. It is not a substitute for email `publish_date`.
@@ -190,6 +192,7 @@ Use `message_activity` when the question is “on which days did this ad or long
 
 | Symptom | Check |
 |---------|-------|
+| A transaction's `final_message_id` matches no message | The join used the deprecated `message` table, or the wrong key. Join `transaction.final_message_id` to `global_message.id` (UUID), never `message.id` |
 | `attributed_*` is stale but `recommended_message_id` is correct | Attribution statistics may not have run for the publish window (default lookback `-270d`; run `updateAllAttributionStatistics` with `start`/`end`) |
 | Revenue appears duplicated | Confirm native `revenue` was not added to `attributed_revenue` |
 | `origin_*` totals repeat across rows | Check whether messages share `final_primary_source_code` |

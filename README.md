@@ -42,6 +42,8 @@ When using an engine9 MCP server, discover plugins, methods, and tool parameters
 
 **Rule:** Use MCP-only discovery for MCP plugins, methods, and tool parameters.
 
+**Rule:** Never point a skill at the `message` table. It is a deprecated fork; messages are `global_message` (see [e9-global-message](e9-global-message/SKILL.md)).
+
 ## Skill catalog
 
 | Skill | Path | Use when |

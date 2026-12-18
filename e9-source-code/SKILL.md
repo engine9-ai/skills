@@ -70,8 +70,10 @@ Rule: Do not mix attributed revenue and model revenue into one “value” numbe
 | `source_code_dictionary_override` | Hand-entered element overrides (acquisition cost/date, goal, …) keyed by the `source_code` **string**. Applied by `source_code_summary`, not written into `source_code_dictionary` |
 | `global_message_summary` | Per-message rollups including `attributed_revenue` and `attributed_transactions` — how to read the views: [e9-global-message](../e9-global-message/SKILL.md) |
 | `transaction_summary` | Loaded transactions with `transaction_source_code`, `ts`, `amount`, `recommended_message_id` |
-| `transaction` | Base conversion rows; `source_code_id`, overrides, `recommended_message_id` / `final_message_id` |
-| `message` | `primary_source_code`, `primary_source_code_override`, `final_primary_source_code`, `publish_date` |
+| `transaction` | Base conversion rows; `source_code_id`, overrides, `recommended_message_id` / `final_message_id` (UUID, joins `global_message.id`) |
+| `global_message` | Message dimension: `primary_source_code`, `primary_source_code_override`, `final_primary_source_code`, `publish_date` ([e9-global-message](../e9-global-message/SKILL.md)) |
+
+Rule: Never read or join the `message` table. It is a deprecated fork and is being removed; its ids match nothing. Message identity is `global_message`: the transaction table's `final_message_id` / `recommended_message_id` (UUID) join `global_message.id`, and the integer `message_id` is the key the summary views and source-code tables use.
 
 Attributed transaction counts and revenue appear on both `global_message_summary` (per message) and `source_code_summary` (per source).
 

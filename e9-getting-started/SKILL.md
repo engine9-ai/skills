@@ -35,6 +35,8 @@ table names or write SQL themselves, drop the explanations.
 
 Rule: You run the queries. Never hand a beginner SQL or a tool name to run.
 
+Rule: Never read or join the `message` table. It is a deprecated fork and is being removed; its ids match nothing. Message identity is `global_message`: the transaction table's `final_message_id` / `recommended_message_id` (UUID) join `global_message.id`, and the integer `message_id` is the key the summary views and source-code tables use.
+
 Rule: Never guess a table, a column, or what a metric means. Read the skill. If
 no skill covers it, look at the account (`sql` `command: tables`, then
 `command: describe`) and say that you are working from the table itself.

@@ -35,6 +35,8 @@ read [e9-first-touch-vs-last-click](../e9-first-touch-vs-last-click/SKILL.md).
 Rule: Do the steps in order. Steps 2 and 3 settle most reports in two
 queries, before any per-code digging.
 
+Rule: Never read or join the `message` table. It is a deprecated fork and is being removed; its ids match nothing. Message identity is `global_message`: the transaction table's `final_message_id` / `recommended_message_id` (UUID) join `global_message.id`, and the integer `message_id` is the key the summary views and source-code tables use.
+
 Rule: "The jobs are running" is not evidence. A run can be COMPLETED with
 every useful step skipped. Read each step's output.
 
