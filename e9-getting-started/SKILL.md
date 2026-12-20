@@ -50,13 +50,15 @@ this server has no `skill` tool, read them at
 <https://github.com/engine9-ai/skills>.
 
 Some skills say to sign in with `mcp_auth`. That is for clients that have such a
-tool. If `user` returns the person's accounts, they are signed in.
+tool. If `whoami` returns their email, they are signed in.
 
 ## Workflow
 
 ### Open the conversation
 
-1. Call `user`. The first call can take a minute for someone with many accounts;
+1. Call `whoami` for who is signed in. If it is not the address they expect, say
+   so: their accounts may be under another one. Then call `user` for the accounts
+   they can open. The first call can take a minute for someone with many accounts;
    tell them so.
 2. One account: say its name and carry on. Several: ask which one, offering
    names they would recognize. They will say a candidate's or organization's

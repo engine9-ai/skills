@@ -13,7 +13,7 @@ The engine9 MCP server exposes authenticated, account-scoped tools for discovery
 |------|-----|
 | Help someone new to engine9 | [e9-getting-started](../e9-getting-started/SKILL.md) |
 | Read these skills through MCP | `skill` with `name` (and `section` for a long file); no `name` lists them |
-| Authenticate | `mcp_auth` with `{}`, then verify with `ok` and `user` |
+| Authenticate | `mcp_auth` with `{}`, then verify with `ok` and `whoami` |
 | Install a plugin / list installable paths | `plugin` `install` / `listAvailable` — [e9-plugin](../e9-plugin/SKILL.md) |
 | Discover accounts or installed plugins | `account` |
 | Child-account history for billing (signup, disabled, active months) | `account` search with `history: true` |
@@ -43,12 +43,12 @@ The engine9 MCP server exposes authenticated, account-scoped tools for discovery
 
 1. Call **`mcp_auth`** on the engine9 MCP server with **`{}`**.
 2. Cursor opens a **sign-in prompt for the user** — wait for them to complete it.
-3. Call **`ok`**, then **`user`**, to confirm signed in.
+3. Call **`ok`**, then **`whoami`**, to confirm who is signed in.
 4. Proceed with the user's request.
 
-If `user` already succeeds this session, skip to step 4.
+If `whoami` already succeeds this session, skip to step 4.
 
-**Login is only `mcp_auth` → user completes prompt → verify with `user`.** Nothing else.
+**Login is only `mcp_auth` → user completes prompt → verify with `whoami`.** Nothing else.
 
 | Do not use for login | Why |
 |---------------------|-----|
@@ -168,7 +168,8 @@ Account discovery when using MCP should only be through that MCP, not through an
 
 | Need | MCP source |
 |------|------------|
-| Who am I / which accounts can I use? | `user` (`accounts` flat map with `parent_ids`) |
+| Who am I signed in as, and in what role? | `whoami` (with `account_id`, the level on that account) |
+| Which accounts can I use? | `user` (`accounts` flat map with `parent_ids`) |
 | Find accounts by prefix, parent, name, type, tags, plugin | `account` `command: "search"` (one call; flat rows with same listing fields) |
 | One account’s plugins / methods | `account` `command: "plugins"` |
 
@@ -210,8 +211,9 @@ If a path, method, or option is not present in MCP responses, report that to the
 
 | User intent | Prefer |
 |-------------|--------|
-| Am I connected / signed in? | `ok`, then `user` |
-| Who am I / which accounts do I have? | `user` (flat `accounts` map with `parent_ids`) |
+| Am I connected / signed in? | `ok`, then `whoami` |
+| Who am I signed in as, and in what role? | `whoami` |
+| Which accounts do I have? | `user` (flat `accounts` map with `parent_ids`) |
 | Find accounts by prefix, parent, type, tags, or installed plugin | `account` with `command: "search"` (one call — do not fan out; flat rows) |
 | Child accounts with signup and disabled dates, including disabled accounts | `account` search with `parents`, `history: true`, and `limit: 500`. See [Account history](#account-history) |
 | List plugins / methods on one account | `account` with `account_id` (or `command: "plugins"`) |
@@ -262,9 +264,17 @@ These are the native tools registered on the engine9 MCP server (excluding `task
 
 Returns server status, current time, and whether the request is authenticated. No sign-in required.
 
+### `whoami`
+
+Who is signed in, and their role: `email`, `uid`, `kind`, `client` (the MCP client's name), `scopes` (null: engine9 sign-ins have none) and `role` (`superadmin`, or `account_admin`: only the accounts whose admin role they hold). With `account_id`, also `account: { account_id, level }`; `level: null` means no access. It never scans accounts, so it is quick.
+
+Call it when access is refused or an account is missing, and tell the person which email they are signed in as: people often have several. The Folio and Secrets MCP servers have the same operation (`folio_read` / `secrets_read` with `{ "op": "whoami" }`), and each server has its own sign-in, so they can differ.
+
 ### `user`
 
-Returns the current authenticated user: uid, email, `isSuperadmin`, and a **flat** account access map. Each `accounts[account_id]` entry shares listing fields with `account` search: `name`, `type`, `parent_ids`, `disabled`, `tags`, plus auth `level`. **No nested children** — rebuild hierarchy from `parent_ids` on the client. **Prefer this** over `task` for identity and full account-list questions. See [How MCP lists accounts](../../server/api/mcp/accounts.md).
+**Deprecated for checking who is signed in or their role: use [`whoami`](#whoami).** Use `user` for the account list only. Its output carries a `notice` saying so.
+
+Returns uid, email, `isSuperadmin`, and a **flat** account access map. Each `accounts[account_id]` entry shares listing fields with `account` search: `name`, `type`, `parent_ids`, `disabled`, `tags`, plus auth `level`. **No nested children** — rebuild hierarchy from `parent_ids` on the client. **Prefer this** over `task` for full account-list questions. See [How MCP lists accounts](../../server/api/mcp/accounts.md).
 
 ### `account`
 
@@ -1218,7 +1228,7 @@ Bulk `retry` with `flow_run_ids` uses the same flag. Per-task `retry` (`task_run
 
 After [Step 0 — Log in](#step-0--log-in-always-first):
 
-1. Call `user` to confirm signed-in identity and account access.
+1. Call `whoami` with the `account_id` to confirm who is signed in and their access to it (without one if the id is unknown).
 2. If account id is unknown, call `account` with `command: "search"` and the known filters (prefix/parent/plugin). If `count` is `0`, **stop** — do not read compiled catalogs. Otherwise set scope via `/e9a <account_id>` or call `account` plugins to cache methods.
 3. Call `lookup` with a known email to validate account-scoped data access.
 4. For parent/all **remote flow-run** requests, skip step 2–3 per-child probes — use multi-account remote filters only.

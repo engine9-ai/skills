@@ -4,7 +4,7 @@ Use this when an operator or agent needs to **check** and **schedule** a multi-s
 
 ## Prefer MCP `task` (production)
 
-After `mcp_auth` → `user`:
+After `mcp_auth` → `whoami`:
 
 ```json
 {

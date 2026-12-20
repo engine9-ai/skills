@@ -11,7 +11,7 @@ Use this skill to configure or troubleshoot an engine9 MCP connection in Cursor 
 
 | Need | Action |
 |------|--------|
-| Sign in | Call `mcp_auth` with `{}`, then verify with `ok` and `user` |
+| Sign in | Call `mcp_auth` with `{}`, then verify with `ok` and `whoami` |
 | Select one account | `/e9a <account_id>` |
 | Select children of a parent | `/e9a parent <parent_account_id>` |
 | Install a plugin | `/e9 plugin install <path>` — [e9-plugin](../e9-plugin/SKILL.md) |
@@ -31,16 +31,16 @@ Access has two tiers: a superadmin (a file on the server) can open every account
 
 1. Call **`mcp_auth`** on the engine9 MCP server with **`{}`**.
 2. Cursor opens a **sign-in prompt for the user** — wait for them to complete it.
-3. Call **`ok`**, then **`user`**, to confirm signed in.
+3. Call **`ok`**, then **`whoami`**, to confirm who is signed in.
 4. Proceed with the user's request.
 
-If `user` already succeeds this session, skip to step 4.
+If `whoami` already succeeds this session, skip to step 4.
 
-**Login is only `mcp_auth` → user completes prompt → verify with `user`.** Nothing else.
+**Login is only `mcp_auth` → user completes prompt → verify with `whoami`.** Nothing else.
 
 ## Troubleshooting after login
 
-Only if login succeeded (`user` works) but other MCP calls still fail:
+Only if login succeeded (`whoami` works) but other MCP calls still fail:
 
 - Ask the user to reload MCP servers in Cursor (Settings → MCP) if config recently changed.
 - For local dev server issues, see [Server endpoint and startup](#server-endpoint-and-startup) below.
@@ -223,9 +223,9 @@ Use this for requests like “list current errored tasks”, cross-account job s
 
 ### Recommended `/e9` bootstrap flow
 
-0. **[Step 0 — Log in](#step-0--log-in-always-first)** — `mcp_auth` → user completes prompt → `user`.
+0. **[Step 0 — Log in](#step-0--log-in-always-first)** — `mcp_auth` → user completes prompt → `whoami`.
 1. `/e9` with no subcommand:
-   - Confirm signed in via MCP `user`.
+   - Confirm signed in via MCP `whoami`.
    - Confirm active `account_id` (from session or user); if missing, suggest `/e9a <account_id>`.
    - If `engine9.plugins` is not cached for that account, call MCP `account` or suggest `/e9a`.
 2. `/e9 lookup ...`:

@@ -36,8 +36,8 @@ finds the people for whom that is not true and says why.
 ## Step 0 — Connect through MCP
 
 Rule: Run every query in this skill through the engine9 MCP server (`sql`,
-`timelinePerson`). Call `user`; if it fails and the client has `mcp_auth`, log in
-with that and call `user` again. Then confirm the account with `account` search ([e9-mcp](../e9-mcp/SKILL.md#step-0--log-in-always-first)).
+`timelinePerson`). Call `whoami`; if it fails and the client has `mcp_auth`, log in
+with that and call `whoami` again. Then confirm the account with `account` search ([e9-mcp](../e9-mcp/SKILL.md#step-0--log-in-always-first)).
 
 Rule: If engine9 MCP is not connected in this session, `mcp_auth` fails, or the
 account is not found, **stop and ask the user** how to proceed. Do not fall back

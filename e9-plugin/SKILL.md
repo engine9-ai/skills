@@ -19,7 +19,7 @@ Plugins are first-class on a connected engine9 MCP server. Installing a package 
 
 | Need | Call |
 |------|------|
-| Sign in | `mcp_auth` `{}`, then `ok` / `user` — [e9-mcp](../e9-mcp/SKILL.md#step-0--log-in-always-first) |
+| Sign in | `mcp_auth` `{}`, then `ok` / `whoami` — [e9-mcp](../e9-mcp/SKILL.md#step-0--log-in-always-first) |
 | Catalog of installable paths (this server) | `plugin` `{ "command": "listAvailable", "account_id": "<any accessible id>" }` |
 | Install on one account | `plugin` `{ "command": "install", "account_id": "<account_id>", "path": "<package>" }` |
 | Find children of a parent | `account` `{ "command": "search", "parents": ["<parent_account_id>"], "limit": 500 }` |
@@ -76,7 +76,7 @@ Copy this checklist:
 
 ### 1. Log in
 
-Follow [e9-mcp Step 0](../e9-mcp/SKILL.md#step-0--log-in-always-first). If `user` already succeeded this session, skip.
+Follow [e9-mcp Step 0](../e9-mcp/SKILL.md#step-0--log-in-always-first). If `whoami` already succeeded this session, skip.
 
 ### 2. Resolve the package path
 
