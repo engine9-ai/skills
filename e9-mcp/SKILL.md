@@ -26,6 +26,7 @@ The engine9 MCP server exposes authenticated, account-scoped tools for discovery
 | Enable or disable a remote dataflow | `task` `action: "setDisabled"` with `flow_id` and `disabled` (admin) |
 | Set a remote dataflow cron | `task` `action: "setSchedule"` with `flow_id` and `cron` (admin). Empty `cron` clears it |
 | Put a flow file on the Frakture scheduler (create or update its dataflow) | `task` `action: "publishFlow"` with `flow_path` (engine9-accounts/ on the server) or `definition` + `source` (file anywhere). Admin, on demand. [Publish a flow file](#publish-a-flow-file-as-a-remote-dataflow) |
+| "Warehouse … (sqlserver) is not supported by engine9", "bot_id is required to schedule", or "Cannot connect" on an account whose warehouse id starts with `sqlserver_` | Not an outage. [Accounts on SQL Server](../e9-tasks-api/sql-server.md) |
 | Diagnose generated queries | The response's top-level `sql` field |
 | Give one s3:// or r2:// file to someone outside the account (time-limited, limited downloads) | `file` `command: "share"` — [e9-share-link](../e9-share-link/SKILL.md). Confirm with the user first |
 | Debug an input (table, store files, download, record count and sample) | `input` — [Input](#input). Caller supplies `input_type`. Third parties: `files` then `download` by `input_id` (no AWS) |
@@ -106,6 +107,8 @@ When diagnosing timeline or model results, read `sql` first. Do not re-invent th
 
 When **any** of these is true, **stop the current workflow immediately** and report the error to the user. Do **not** call further account-scoped tools (`task`, `lookup`, `eql`, `sql`, `analyze`, `segment`, `inventory`, `timelinePerson`, `timelinePersonLegacy`, `chat`, `file`, `apiKey`, `report`, `legacyReportFolder`, `plugin`, etc.).
 
+**Exception — SQL Server accounts:** `Warehouse sqlserver_… (sqlserver) is not supported by engine9` and `bot_id is required to schedule …` are not outages and not a refusal to run the job. engine9 cannot read that account's warehouse, so it cannot look up the plugin or bot. Do not try the same job through another route: read [Accounts on SQL Server](../e9-tasks-api/sql-server.md), which says what works and how to send `bot_id`.
+
 **Exception — fleet plugin install:** a per-account MCP `plugin` `install` failure (`Cannot connect to the … database`, `Not authorized for account`, unmet dependencies) is a **skip** for that `account_id` only. Continue remaining accounts and report successes and failures. Session-level auth failure and `getPluginMetadata` still stop the whole job. See [e9-plugin](../e9-plugin/SKILL.md).
 
 1. Tool result has **`isError: true`**
@@ -124,7 +127,7 @@ When **any** of these is true, **stop the current workflow immediately** and rep
 2. Do **not** retry automatically or call downstream tools as a workaround.
 3. Do **not** guess plugin paths or methods when `account` failed — plugin discovery did not succeed.
 4. Do **not** resolve a missing account another way. Do not open `accounts.d/`, `accounts.compiled.json5`, `account-config.json`, `frakture-account-config.json`, `account.<id>.json5`, `.e9_parameters`, or any other file. Do not run the `e9` CLI or a shell search. Do not call `user` or `account` again with a different filter, a guessed id, or `include_disabled`. Another skill that says `-a` comes from `accounts.d` does not apply after this miss.
-5. For **`Cannot connect to the <account_id> database`**: the account database is unreachable; every account-scoped operation **on that id** will fail the same way until connectivity is restored. Fleet `plugin` `install` skips that id and continues ([e9-plugin](../e9-plugin/SKILL.md)).
+5. For **`Cannot connect to the <account_id> database`**: first rule out a SQL Server account (a warehouse id that starts with `sqlserver_`), where this message is permanent and is not an outage: [Accounts on SQL Server](../e9-tasks-api/sql-server.md). Otherwise the account database is unreachable; every account-scoped operation **on that id** will fail the same way until connectivity is restored. Fleet `plugin` `install` skips that id and continues ([e9-plugin](../e9-plugin/SKILL.md)).
 6. For **`getPluginMetadata`**: plugin metadata loading is broken on this server. **Abort.** That must be fixed before continuing — do not schedule via local `TaskWorker`, SQL `plugin` / `bot_metadata` lookups, guessed `plugin_id`/`submodule` paths, or the REST Task API as a workaround. `account` plugins and `task` schedule both depend on it.
 
 ### Examples
@@ -977,7 +980,7 @@ When the user's request does not map cleanly to a native tool:
    - **Predefined / built-in flow** (`flow_id` such as `identity-rebuild`, or account-published slug): call `task` with `flow_id` only (optional `label`). First task is **paused** by default — resume `paused_task_run_id` to start. See [e9-tasks-api deploy-flow.md](../e9-tasks-api/deploy-flow.md).
    - **On-demand built-in** (`@engine9/plugins/e9workers:<Worker>` such as Echo): call `task` with `path` + `method`. Skip plugin discovery.
    - **On-demand account plugin**: continue with steps 3–4.
-3. **Call `account`** immediately with `{ "account_id": "<account_id>" }` (plugins command). If this fails (including `getPluginMetadata`), **stop** — do not call `task`. That metadata load must be fixed before scheduling a non-`engine9` on-demand task can continue.
+3. **Call `account`** immediately with `{ "account_id": "<account_id>" }` (plugins command). On a SQL Server account this cannot work; schedule with `bot_id` instead ([Accounts on SQL Server](../e9-tasks-api/sql-server.md)). If this fails (including `getPluginMetadata`), **stop** — do not call `task`. That metadata load must be fixed before scheduling a non-`engine9` on-demand task can continue.
 4. **Scan the returned plugins** for a matching path/method combination:
    - Each plugin has a `path` (e.g. `@frakture-com/channelbots/RENxtBot`) and `metadata.submodules` with method lists.
    - Match user intent to a plugin path + submodule + method name.

@@ -100,6 +100,8 @@ curl $CURL_TLS -sS -X POST \
 |--------|-------|
 | 422 | Body missing `path` and `method` |
 | 422 | Body included `flow_id` — use `POST /flow_runs/` for a predefined flow |
+| 422 `bot_id is required to schedule …` | engine9 cannot read the account's warehouse (SQL Server), so it cannot look up the bot. Not an outage. Send `bot_id`: [sql-server.md](./sql-server.md) |
+| 500 `Warehouse … (sqlserver) is not supported by engine9` | Same cause: [sql-server.md](./sql-server.md) |
 | 500 / plugin error | `path` not installed on the account or method unknown |
 
 To schedule a predefined flow instead, use [`POST /flow_runs/`](./endpoints.md#post-flow_runs) with `flow_id`. Built-in on-demand path is `@engine9/plugins/e9workers:<Worker>` (e.g. `@engine9/plugins/e9workers:EchoWorker` + `echo`). Do not send a flow slug as `path`.
@@ -226,6 +228,7 @@ These are not HTTP errors — handle in application logic.
 | `state_type: PENDING` indefinitely | Background execution not running — contact administrator |
 | `state_type: FAILED` | Task failed — inspect `state` and error artifacts |
 | Empty `GET /flows` array | No flows published for your account |
+| Task output is `did_not_run: true, unsupported_warehouse: true` | An engine9 worker step skipped itself because the account's warehouse is SQL Server — [sql-server.md](./sql-server.md) |
 | Unexpected task output | Wrong flow or task_key — verify `flow_id` and poll correct `task_run_id` |
 
 ## Retry guidance

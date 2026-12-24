@@ -57,6 +57,7 @@ curl $CURL_TLS -sS -X POST \
 |-------|----------|-------------|
 | `path` + `method` | **Yes** | On-demand plugin path + worker method. Built-in: `@engine9/plugins/e9workers:EchoWorker` + `echo`. |
 | `options` | No | Options object for the worker method |
+| `bot_id` | SQL Server accounts only | Frakture bot id to run the task. Skips the plugin lookup, so send the full `path`. See [sql-server.md](./sql-server.md) |
 | `label`, `tags`, `tracking_code`, `start_after_timestamp` | No | Schedule metadata. **`tags`** is the Prefect name for Frakture `tracking_code` (one string; first tag only). See [concepts.md — flow-run tags](./concepts.md#flow-run-tags-tracking_code) |
 | `remote` | No | Default `true` (remote execution); `false` for local workers |
 

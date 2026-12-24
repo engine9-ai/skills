@@ -82,6 +82,7 @@ With several accounts open, the same question has a different answer in each.
 | "Why are these two people one record?" | [e9-person-id](../e9-person-id/SKILL.md) |
 | "Build me a report" | [e9-reports](../e9-reports/SKILL.md) |
 | "Count or list people who…", or any time code needs a set of people | [e9-segment-definition](../e9-segment-definition/SKILL.md) and the MCP `segment` tool |
+| "Why can't I schedule this job?", or any error with "sqlserver" in it | [Accounts on SQL Server](../e9-tasks-api/sql-server.md) |
 | Anything about a tool's parameters or an error it returned | [e9-mcp](../e9-mcp/SKILL.md) |
 
 ### Walk through a longer question

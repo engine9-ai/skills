@@ -58,6 +58,7 @@ When using an engine9 MCP server, discover plugins, methods, and tool parameters
 | EQL | [e9-eql/SKILL.md](e9-eql/SKILL.md) | Write engine9 Query Language expressions and query objects or call MCP `eql` |
 | Segment definitions | [e9-segment-definition/SKILL.md](e9-segment-definition/SKILL.md) | The only way to choose people: in workers, plugins, flows, and MCP. Never hand-write person SQL or UNIONs |
 | Task API | [e9-tasks-api/SKILL.md](e9-tasks-api/SKILL.md) | Schedule predefined flows by `flow_id` or on-demand tasks by `path` and `method` over REST |
+| SQL Server accounts | [e9-tasks-api/sql-server.md](e9-tasks-api/sql-server.md) | "Warehouse … (sqlserver) is not supported by engine9", "bot_id is required to schedule", or "Cannot connect" on a SQL Server account: what it means, what works, how to schedule |
 | Dev tasks | [e9-dev-tasks/SKILL.md](e9-dev-tasks/SKILL.md) | Design JSON5 flows or develop TaskWorker and SQLTaskManager; developers only |
 | Timeline | [e9-timeline/SKILL.md](e9-timeline/SKILL.md) | Understand person activity entries, entry types, queries, and missing-entry diagnosis |
 | Timeline loading | [e9-timeline/loading.md](e9-timeline/loading.md) | Load InputWorker ID files into timeline and detail tables; developers only |

@@ -8,7 +8,8 @@ description: >-
   Scheduling uses the same scheduleTasks path as MCP task. MCP itself stays on Firebase
   OAuth — do not mix credentials. For deploying a built-in flow to an account (e.g.
   identity-rebuild), or publishing a flow file as a cron-scheduled dataflow
-  (publishFlow), see deploy-flow.md.
+  (publishFlow), see deploy-flow.md. For "Warehouse … (sqlserver) is not supported by
+  engine9" or "bot_id is required to schedule", see sql-server.md.
 ---
 
 # engine9 Task API
@@ -30,6 +31,7 @@ The engine9 Task API schedules predefined flows and on-demand worker methods ove
 | Test a flow task by task (held at a paused task, inspect/override files, resume) | MCP only: `task` `schedule` (first task paused by default), `taskData` `io` / `setInput`, `task` `resume` / `pause`. [e9-mcp paused runs](../e9-mcp/SKILL.md#paused-runs) |
 | Run an existing Frakture dataflow | `POST /flow_runs/` with `flow_id` = dataflow Mongo id (`remote` default); or Frakture `POST /tasks/schedule` with `dataflow_id` |
 | Schedule an on-demand task | `POST /tasks/schedule` with `path` + `method` |
+| Schedule anything on a SQL Server account, or "Warehouse … (sqlserver) is not supported by engine9" | [sql-server.md](./sql-server.md): existing dataflow by `flow_id`, or send `bot_id` |
 | Poll task runs | `POST /task_runs/filter` |
 | Count matching flow runs | `POST /flow_runs/count` |
 | Status-pill totals | `POST /flow_runs/metrics` |
@@ -120,6 +122,7 @@ Full list: [errors.md](./errors.md).
 | [echo-walkthrough.md](./echo-walkthrough.md) | Run the end-to-end Echo schedule, poll, and completion demo |
 | [endpoints.md](./endpoints.md) | Review every HTTP route and curl examples |
 | [errors.md](./errors.md) | Interpret HTTP status codes |
+| [sql-server.md](./sql-server.md) | The account's warehouse is SQL Server: what each error means, what works, how to send `bot_id` |
 | [e9-mcp](../e9-mcp/SKILL.md) | Schedule and inspect work through an MCP session |
 | [e9-api-key](../e9-api-key/SKILL.md) | Create and manage Task API credentials |
 | [e9-dev-tasks](../e9-dev-tasks/SKILL.md) | Design and build flow JSON5 files |

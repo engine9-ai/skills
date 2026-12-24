@@ -88,7 +88,7 @@ Load the account's installed plugins first (MCP `account` with `command: "plugin
 }
 ```
 
-When an account has more than one plugin with the same path, the identifiers select the instance. If the account's plugins cannot be loaded, stop. Do not write the flow with paths alone.
+When an account has more than one plugin with the same path, the identifiers select the instance. If the account's plugins cannot be loaded, stop. Do not write the flow with paths alone. On a SQL Server account they never can be: get each `assignee.bot_id` from an existing dataflow instead ([Accounts on SQL Server](../e9-tasks-api/sql-server.md#find-the-bot-id)).
 
 A shared flow that is not bound to one account (built-in server flows such as `identity-rebuild`) names the package path. Those plugin ids differ per account. `scheduleRemoteTasks` fills `assignee.bot_id` from that account's `plugin` table at schedule time.
 
